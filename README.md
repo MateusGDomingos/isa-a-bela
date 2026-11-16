@@ -46,6 +46,8 @@ Todo push na branch `main` e todo pull request disparam o workflow [`ci`](.githu
 
    As vulnerabilidades de `glob` e `minimatch` foram corrigidas com `overrides` escopados por pacote pai no `package.json`, elevando só onde a versão instalada caía na faixa vulnerável. O `minimatch@3` que o `eslint` e seus plugins usam fica intacto: a API dele é incompatível com a linha 11, e um override global quebraria o lint.
 
+   Os overrides usam **versão exata, sem `^`**: como o npm não grava o campo `overrides` no lock, ele re-resolve a faixa a cada `npm ci`, e uma publicação nova de `glob` ou `minimatch` passaria a divergir do lock — quebrando o CI sem ninguém ter mexido em nada. Já aconteceu uma vez, com o `glob@14.0.6`.
+
    **Ao mexer em dependências, gere o lock com `npx npm@10`**, a mesma linha que o CI usa (Node 22). O npm 12 não grava o campo `overrides` no `package-lock.json`, e o lock que ele produz é recusado pelo `npm ci` com "Missing: glob@... from lock file".
 
    **Não use `npm audit fix --force` neste projeto.** Ele não corrige: rebaixa. Numa tentativa anterior ele levou o `expo` de 58 para 52 e o `eslint-config-expo` de 58 para 6, e o resultado foi _pior_ — 4 vulnerabilidades críticas e 4 altas que não existiam antes, incluindo execução arbitrária de código via `babel-traverse`.
